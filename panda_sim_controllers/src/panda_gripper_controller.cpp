@@ -41,27 +41,15 @@ PandaGripperController::PandaGripperController()
       mimic_idx_(0),
       main_idx_(0),
       start_position_(0),
-      last_position_(start_position_),
-      homing_action_server(
-      nh_, "/franka_gripper/homing",
-      boost::bind(&PandaGripperController::homing, this, _1),false),
-      stop_action_server(
-      nh_, "/franka_gripper/stop",
-      boost::bind(&PandaGripperController::stop, this, _1),false),
-      move_action_server(
-      nh_, "/franka_gripper/move",
-      boost::bind(&PandaGripperController::move, this, _1), false),
-      grasp_action_server(
-      nh_, "/franka_gripper/grasp",
-      boost::bind(&PandaGripperController::grasp, this, _1), false)
+      last_position_(start_position_)
       {
 }
 
 PandaGripperController::~PandaGripperController() {
-  grasp_action_server.shutdown();
-  move_action_server.shutdown();
-  stop_action_server.shutdown();
-  homing_action_server.shutdown();
+  if (grasp_action_server) grasp_action_server->shutdown();
+  if (move_action_server) move_action_server->shutdown();
+  if (stop_action_server) stop_action_server->shutdown();
+  if (homing_action_server) homing_action_server->shutdown();
   state_pub_.shutdown();
 }
 
@@ -70,6 +58,32 @@ bool PandaGripperController::init(panda_hardware_interface::SharedJointInterface
 
   // Store nodehandle
   nh_ = nh;
+
+  std::string ctrl_ns = nh_.getNamespace();
+  std::string robot_ns = ctrl_ns;
+
+  std::size_t pos = ctrl_ns.find("/panda_simulator");
+  if (pos != std::string::npos) {
+    robot_ns = ctrl_ns.substr(0, pos);
+  }
+
+  ros::NodeHandle robot_nh(robot_ns);
+
+  homing_action_server.reset(new actionlib::SimpleActionServer<franka_gripper::HomingAction>(
+      robot_nh, "franka_gripper/homing",
+      boost::bind(&PandaGripperController::homing, this, _1), false));
+
+  stop_action_server.reset(new actionlib::SimpleActionServer<franka_gripper::StopAction>(
+      robot_nh, "franka_gripper/stop",
+      boost::bind(&PandaGripperController::stop, this, _1), false));
+
+  move_action_server.reset(new actionlib::SimpleActionServer<franka_gripper::MoveAction>(
+      robot_nh, "franka_gripper/move",
+      boost::bind(&PandaGripperController::move, this, _1), false));
+
+  grasp_action_server.reset(new actionlib::SimpleActionServer<franka_gripper::GraspAction>(
+      robot_nh, "franka_gripper/grasp",
+      boost::bind(&PandaGripperController::grasp, this, _1), false));
 
   // Get joint sub-controllers
   XmlRpc::XmlRpcValue xml_struct;
@@ -143,10 +157,10 @@ bool PandaGripperController::init(panda_hardware_interface::SharedJointInterface
     ROS_INFO_STREAM("PandaGripperController: Found default_speed " << default_speed);
   }
 
-  homing_action_server.start();
-  stop_action_server.start();
-  move_action_server.start();
-  grasp_action_server.start();
+  homing_action_server->start();
+  stop_action_server->start();
+  move_action_server->start();
+  grasp_action_server->start();
   // gripper_command_action_server.start();
 
   //   double publish_rate(30.0);
@@ -160,7 +174,7 @@ bool PandaGripperController::init(panda_hardware_interface::SharedJointInterface
   }
   else
   {
-    state_pub_ = nh.advertise<sensor_msgs::JointState>("/franka_gripper/joint_states", 1, true);
+    state_pub_ = nh.advertise<sensor_msgs::JointState>("franka_gripper/joint_states", 1, true);
   }
 
   pub_timer_ = nh.createTimer(ros::Duration(0.1), &PandaGripperController::timerUpdate, this);
@@ -258,8 +272,8 @@ void PandaGripperController::move(const franka_gripper::MoveGoalConstPtr& goal) 
   }
 
   if (result.success)
-    move_action_server.setSucceeded(result);
-  else move_action_server.setAborted(result);
+    move_action_server->setSucceeded(result);
+  else move_action_server->setAborted(result);
 
 
   // return true;
@@ -285,7 +299,7 @@ void PandaGripperController::stop(const franka_gripper::StopGoalConstPtr& /*goal
   }
   franka_gripper::StopResult result;
   result.success = true;
-  stop_action_server.setSucceeded(result);
+  stop_action_server->setSucceeded(result);
   // return true;
 }
 
@@ -321,8 +335,8 @@ void PandaGripperController::grasp(const franka_gripper::GraspGoalConstPtr& goal
   }
 
   if (result.success)
-    grasp_action_server.setSucceeded(result);
-  else grasp_action_server.setAborted(result);
+    grasp_action_server->setSucceeded(result);
+  else grasp_action_server->setAborted(result);
 
   // return true;
 }

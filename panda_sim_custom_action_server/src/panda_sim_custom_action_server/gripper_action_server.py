@@ -43,9 +43,14 @@ import franka_interface
 
 class GripperActionServer(object):
     def __init__(self):
+        ns = rospy.get_namespace()
+        import re
+        match = re.search(r'\d+', ns)
+        id = match.group(0) if match else None
+
         self._ns = 'franka_gripper/gripper_action'
 
-        self._gripper = franka_interface.GripperInterface(gripper_joint_names = ['panda_finger_joint1', 'panda_finger_joint2'])
+        self._gripper = franka_interface.GripperInterface(gripper_joint_names = ['panda_finger_joint1', 'panda_finger_joint2'], id=id)
 
         # Action Server
         self._server = actionlib.SimpleActionServer(

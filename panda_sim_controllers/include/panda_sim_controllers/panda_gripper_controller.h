@@ -45,7 +45,7 @@
 #include <franka_gripper/MoveAction.h>
 #include <franka_gripper/StopAction.h>
 
-
+#include <memory>
 
 
 namespace panda_sim_controllers
@@ -62,10 +62,10 @@ namespace panda_sim_controllers
     realtime_tools::RealtimeBox< std::shared_ptr<double> > gripper_pos_command_buffer_;
     realtime_tools::RealtimeBox< std::shared_ptr<double> > gripper_speed_command_buffer_;
 
-    actionlib::SimpleActionServer<franka_gripper::HomingAction> homing_action_server;
-    actionlib::SimpleActionServer<franka_gripper::MoveAction> move_action_server;
-    actionlib::SimpleActionServer<franka_gripper::GraspAction> grasp_action_server;
-    actionlib::SimpleActionServer<franka_gripper::StopAction> stop_action_server;
+    std::unique_ptr<actionlib::SimpleActionServer<franka_gripper::HomingAction>> homing_action_server;
+    std::unique_ptr<actionlib::SimpleActionServer<franka_gripper::StopAction>> stop_action_server;
+    std::unique_ptr<actionlib::SimpleActionServer<franka_gripper::MoveAction>> move_action_server;
+    std::unique_ptr<actionlib::SimpleActionServer<franka_gripper::GraspAction>> grasp_action_server;
 
     // Indices for mimic and orignal joints
     int mimic_idx_;

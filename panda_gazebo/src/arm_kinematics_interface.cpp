@@ -61,19 +61,19 @@ bool ArmKinematicsInterface::init(ros::NodeHandle& nh)
   }
   gravity_torques_seq_ = 0;
   robot_state_publisher_ = nh.advertise<franka_core_msgs::RobotState>(
-                            "/panda_simulator/custom_franka_state_controller/robot_state", 1);
+                            "panda_simulator/custom_franka_state_controller/robot_state", 1);
   endpoint_state_pub_ = nh.advertise<franka_core_msgs::EndPointState>(
-                            "/panda_simulator/custom_franka_state_controller/tip_state", 1);
+                            "panda_simulator/custom_franka_state_controller/tip_state", 1);
   joint_state_sub_ = nh.subscribe("joint_states", 1,
                        &ArmKinematicsInterface::jointStateCallback, this);
-  joint_command_sub_ = nh.subscribe("/panda_simulator/motion_controller/arm/joint_commands", 1,
+  joint_command_sub_ = nh.subscribe("panda_simulator/motion_controller/arm/joint_commands", 1,
                        &ArmKinematicsInterface::jointCommandCallback, this);
   ft_sensor_sub_ = nh.subscribe("/gazebo/robot/wrist/ft", 1,
                        &ArmKinematicsInterface::ftSensorCallback, this);
   // Update at 100Hz
   update_timer_ = nh.createTimer(100, &ArmKinematicsInterface::update, this);
   joint_limits_pub_ = nh.advertise<franka_core_msgs::JointLimits>(
-                            "/panda_simulator/joint_limits", 1, true);
+                            "panda_simulator/joint_limits", 1, true);
   joint_limits_pub_.publish(joint_limits_);
   return true;
 }
@@ -172,25 +172,25 @@ bool ArmKinematicsInterface::parseParams(const ros::NodeHandle& nh)
 {
   std::string urdf_xml;
   ROS_DEBUG_NAMED("kinematics", "Reading xml file from parameter server");
-  if (!nh.getParam("/robot_description", urdf_xml))
+  if (!nh.getParam("robot_description", urdf_xml))
   {
     ROS_FATAL_NAMED("kinematics",
         "Could not load the xml from parameter server: %s", urdf_xml.c_str());
     return false;
   }
-  if (!nh.getParam("/arm/root_name", root_name_))
+  if (!nh.getParam("arm/root_name", root_name_))
   {
     ROS_FATAL_NAMED("kinematics",
         "No root name for Kinematic Chain found on parameter server");
     return false;
   }
-  if (!nh.getParam("/arm/tip_name", tip_name_))
+  if (!nh.getParam("arm/tip_name", tip_name_))
   {
     ROS_FATAL_NAMED("kinematics",
         "No tip name for Kinematic Chain found on parameter server");
     return false;
   }
-  if (!nh.getParam("/arm/gravity_tip_name", gravity_tip_name_))
+  if (!nh.getParam("arm/gravity_tip_name", gravity_tip_name_))
   {
     ROS_FATAL_NAMED("kinematics",
         "No tip name for Kinematic Chain found on parameter server");
@@ -203,7 +203,7 @@ bool ArmKinematicsInterface::parseParams(const ros::NodeHandle& nh)
         "Failed to extract kdl tree from xml robot description.");
     return false;
   }
-  if (!nh.getParam("/robot_config/joint_config/joint_acceleration_limit", acceleration_map_))
+  if (!nh.getParam("robot_config/joint_config/joint_acceleration_limit", acceleration_map_))
   {
     ROS_FATAL_NAMED("kinematics",
       "Failed to find joint_acceleration_limit on the param server.");

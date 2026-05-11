@@ -8,8 +8,8 @@ panda_simulator:
   # Panda SDK Controllers: Position --------------------------
   position_joint_position_controller:
     type: panda_sim_controllers/PandaPositionController
-    topic_joint_command: /panda_simulator/motion_controller/arm/joint_commands
-    topic_set_speed_ratio: /panda_simulator/arm/set_speed_ratio
+    topic_joint_command: panda_simulator/motion_controller/arm/joint_commands
+    topic_set_speed_ratio: panda_simulator/arm/set_speed_ratio
     joints:
       panda_joint1_controller:
         joint: panda_joint1
@@ -36,7 +36,7 @@ panda_simulator:
   # Panda SDK Controllers: Velocity --------------------------
   velocity_joint_velocity_controller:
     type: panda_sim_controllers/PandaVelocityController
-    topic: /panda_simulator/motion_controller/arm/joint_commands
+    topic: panda_simulator/motion_controller/arm/joint_commands
     joints:
       panda_joint1_controller:
         joint: panda_joint1
@@ -63,7 +63,7 @@ panda_simulator:
   # Panda SDK Controllers: Effort --------------------------
   effort_joint_torque_controller:
     type: panda_sim_controllers/PandaEffortController
-    topic: /panda_simulator/motion_controller/arm/joint_commands
+    topic: panda_simulator/motion_controller/arm/joint_commands
     joints:
       panda_joint1_controller:
         joint: panda_joint1

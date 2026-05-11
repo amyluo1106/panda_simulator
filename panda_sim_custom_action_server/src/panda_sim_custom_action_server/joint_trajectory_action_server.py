@@ -167,8 +167,14 @@ class JointTrajectoryActionServer(object):
             FollowJointTrajectoryAction,
             execute_cb=self._on_trajectory_action,
             auto_start=False)
-        self._arm = franka_interface.ArmInterface(synchronous_pub=True)
-        self._enable = franka_interface.RobotEnable()
+        ns = rospy.get_namespace()
+        
+        import re
+        match = re.search(r'\d+', ns)
+        id = match.group(0) if match else None
+
+        self._arm = franka_interface.ArmInterface(synchronous_pub=True, id=id)
+        self._enable = franka_interface.RobotEnable(id=id)
         self._interpolation = interpolation
         # Verify joint control mode
         self._server.start()
